@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>READER_XP - Ecosistema de Micro-Lecturas Gamificadas</title>
+  
+  <!-- Estilos de Alta Fidelidad - Tema "Bold Typography / Neo-Brutalist Tech" -->
+  <style>
+    /* ==========================================================================
+       VARIABLES DE DISEÑO - BOLD TYPOGRAPHY & NEON ACCENTS
+       ========================================================================== */
+    :root {
+      --neon-green: #00FF66;
+      --neon-green-dim: rgba(0, 255, 102, 0.15);
+      --amber: #FFD43B;
+      --bg-dark-grid: #0f1115;
+      --app-bg: #f8f9fa;
+      --dark-primary: #121212;
+      --dark-secondary: #212529;
+      --border-color: #000000;
+      
+      --font-ui: 'Helvetica Neue', Arial, sans-serif;
+      --font-reader: 'Georgia', 'Times New Roman', Times, serif;
+      --font-mono: 'Courier New', Courier, monospace;
+      
+      --brutalist-shadow: 6px 6px 0px #000000;
+      --brutalist-shadow-sm: 4px 4px 0px #000000;
+      --brutalist-shadow-active: 1px 1px 0px #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Fondo principal estilo estudio de desarrollo con rejilla de ingeniería */
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-dark-grid);
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--dark-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 1rem;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       CONTROLES DE ENTORNO (TOP BAR DE LA DEMO)
+       ========================================================================== */
+    .demo-control-hub {
+      width: 100%;
+      max-width: 900px;
+      background: var(--dark-secondary);
+      border: 3px solid var(--border-color);
+      box-shadow: var(--brutalist-shadow-sm);
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      margin-bottom: 1.5rem;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      z-index: 100;
+    }
+
+    .demo-branding {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--neon-green);
+    }
+
+    .demo-mode-selectors {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .demo-btn {
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid var(--border-color);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .demo-btn:hover {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .demo-btn.active {
+      background: var(--neon-green);
+      color: #000000;
+      border-color: #000000;
+    }
+
+    /* ==========================================================================
+       SIMULADOR DE SMARTPHONE (Para que se vea como app)
+       ========================================================================== */
+    .app-device-wrapper {
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    /* Clase que recrea la forma exacta de un Smartphone de gama alta */
+    .app-device-wrapper.phone-mockup-mode {
+      max-width: 410px;
+    }
+
+    .app-device-container {
+      width: 100%;
+      background: var(--app-bg);
+      border: 4px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: var(--brutalist-shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    /* Bordes redondeados del mockup imitando un hardware de celular */
+    .phone-mockup-mode .app-device-container {
+      border-radius: 40px;
+      height: 740px;
+      border-width: 8px;
+      box-shadow: 15px 15px 0px #000000;
+    }
+
+    /* Barra de estado superior del celular */
+    .phone-status-bar {
+      height: 38px;
+      background: var(--dark-primary);
+      color: #ffffff;
+      display: none; /* Solo visible en mockup o modo app */
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.75rem;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: bold;
+      border-bottom: 2px solid var(--border-color);
+      letter-spacing: 0.05em;
+    }
+
+    .phone-mockup-mode .phone-status-bar {
+      display: flex;
+    }
+
+    /* Muesca (Notch) simulada del celular */
+    .phone-notch {
+      width: 140px;
+      height: 18px;
+      background: var(--dark-primary);
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-bottom-right-radius: 12px;
+      border-bottom-left-radius: 12px;
+      z-index: 101;
+      display: none;
+    }
+
+    .phone-mockup-mode .phone-notch {
+      display: block;
+    }
+
+    /* Envoltura interna que escrolea el contenido del app sin afectar la estructura */
+    .app-body-scrollable {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background-color: var(--app-bg);
+    }
+
+    .phone-mockup-mode .app-body-scrollable {
+      /* Scrollbar ocultado para aumentar inmersion de app nativa */
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .phone-mockup-mode .app-body-scrollable::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* ==========================================================================
+       GAMIFICATION HEADER (Encabezado Fijo Gamificado)
+       ========================================================================== */
+    .gamification-header {
+      background: #000000;
+      color: #ffffff;
+      padding: 1rem 1.25rem;
+      border-bottom: 4px solid var(--neon-green);
+      display: none; /* Se activa en lectura / quiz / success */
+      flex-direction: column;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-profile {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-avatar {
+      width: 30px;
+      height: 30px;
+      background: var(--neon-green);
+      color: #000000;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      border: 1px solid #000;
+      font-family: var(--font-mono);
+    }
+
+    .header-student-name {
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #f8f9fa;
+      max-width: 90px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Insignias de Nivel y Reloj */
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 0.25rem 0.5rem;
+      border: 2px solid var(--border-color);
+      border-radius: 3px;
+    }
+
+    .badge-level {
+      background: var(--amber);
+      color: #000000;
+    }
+
+    .badge-timer {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    /* Indicador XP */
+    .header-xp-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .xp-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: bold;
+      color: #888888;
+    }
+
+    .xp-bar-track {
+      flex: 1;
+      height: 8px;
+      background: #2b3035;
+      border: 1.5px solid #000000;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: var(--neon-green);
+      width: 0%;
+      transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .xp-numeric {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: var(--neon-green);
+    }
+
+    /* ==========================================================================
+       VISTAS / PANTALLAS (SINGLE PAGE CONTROLLER INTERNO)
+       ========================================================================== */
+    .app-screen {
+      display: none;
+      padding: 1.5rem;
+      animation: screenEntrance 0.35s ease-out forwards;
+      background-color: var(--app-bg);
+      flex: 1;
+    }
+
+    .app-screen.screen-active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes screenEntrance {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       1. PANTALLA: LOGIN
+       ========================================================================== */
+    .login-screen-view {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .login-hero-tag {
+      font-family: var(--font-mono);
+      background: var(--neon-green-dim);
+      color: var(--dark-primary);
+      border: 2px dashed var(--neon-green);
+      padding: 0.25rem 0.75rem;
+      font-size: 0.7rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      border-radius: 4px;
+    }
+
+    .login-title {
+      font-size: 3.5rem;
+      font-weight: 900;
+      letter-spacing: -3px;
+      line-height: 0.9;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .login-subtitle {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #6c757d;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2.5rem;
+    }
+
+    .brutalist-card {
+      background: #ffffff;
+      border: 3px solid var(--border-color);
+      box-shadow: var(--brutalist-shadow);
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 340px;
+      text-align: left;
+      margin-bottom: 1rem;
+    }
+
+    .input-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .input-text {
+      width: 100%;
+      font-size: 1rem;
+      padding: 0.75rem;
+      border: 3px solid var(--border-color);
+      outline: none;
+      font-family: var(--font-ui);
+      background: #ffffff;
+      margin-bottom: 1.25rem;
+    }
+
+    .input-text:focus {
+      background: var(--neon-green-dim);
+    }
+
+    /* Botón general brutalista */
+    .btn-brutalist {
+      width: 100%;
+      background: #000000;
+      color: #ffffff;
+      border: 3px solid var(--border-color);
+      padding: 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: var(--brutalist-shadow-sm);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-brutalist:hover {
+      background: var(--neon-green);
+      color: #000000;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #000000;
+    }
+
+    .btn-brutalist:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--brutalist-shadow-active);
+    }
+
+    /* ==========================================================================
+       2. PANTALLA: LECTURA
+       ========================================================================== */
+    .reader-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      border: 3px solid var(--border-color);
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .focus-toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .focus-marker {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      display: inline-block;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .checkbox-focus-native {
+      display: none;
+    }
+
+    .checkbox-focus-native:checked + .focus-marker::after {
+      content: '✓';
+      position: absolute;
+      top: -3px;
+      left: 1px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .font-adjusters {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .font-btn {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-btn:hover {
+      background: var(--neon-green);
+    }
+
+    /* Contenido del libro */
+    .reader-paper {
+      background: #ffffff;
+      border: 3px solid var(--border-color);
+      box-shadow: var(--brutalist-shadow-sm);
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      margin-bottom: 1.25rem;
+    }
+
+    .reader-meta-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: bold;
+      color: #777777;
+      text-transform: uppercase;
+      border-bottom: 2px solid #eeeeee;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .text-container {
+      flex: 1;
+      text-align: left;
+    }
+
+    .reading-book-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+    }
+
+    .reading-book-author {
+      font-size: 0.72rem;
+      color: #666;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    /* El texto de Kafka */
+    .narrative-body {
+      font-family: var(--font-reader);
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: #121212;
+    }
+
+    /* Guía de enfoque cognitivo */
+    .focus-node {
+      display: inline;
+      padding: 2px 0px;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Reducimos fatiga opacando el resto de líneas */
+    .guide-enabled .focus-node {
+      opacity: 0.4;
+    }
+
+    .guide-enabled .focus-node:hover {
+      opacity: 1;
+      background: var(--neon-green-dim);
+      border-bottom: 2px solid var(--neon-green);
+    }
+
+    /* ==========================================================================
+       3. PANTALLA: MINI QUIZ DE SALIDA
+       ========================================================================== */
+    .quiz-card {
+      background: #ffffff;
+      border: 3px solid var(--border-color);
+      box-shadow: var(--brutalist-shadow-sm);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-section-header {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 950;
+      color: #ffffff;
+      background: #000000;
+      padding: 0.25rem 0.5rem;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-question-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+      line-height: 1.3;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    /* Opción brutalista */
+    .brutalist-radio-label {
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      padding: 0.75rem;
+      font-size: 0.82rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .brutalist-radio-label:hover {
+      background: #f1f3f5;
+    }
+
+    .brutalist-radio-label.checked {
+      background: var(--neon-green-dim);
+      border-color: #000000;
+      box-shadow: inset 0 0 0 1px var(--neon-green);
+    }
+
+    .native-radio {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-color);
+      border-radius: 50%;
+      background: #fff;
+      position: relative;
+    }
+
+    .native-radio:checked::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #000000;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Estilos correctos/incorrectos interactivos */
+    .brutalist-radio-label.eval-correct {
+      border-color: #000;
+      background-color: rgba(0, 255, 102, 0.2) !important;
+      color: #036b28;
+    }
+
+    .brutalist-radio-label.eval-wrong {
+      border-color: #000;
+      background-color: rgba(255, 0, 0, 0.1) !important;
+      color: #920404;
+    }
+
+    /* ==========================================================================
+       4. PANTALLA: ÉXITO (LEVEL UP)
+       ========================================================================== */
+    .success-panel {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 3rem 1.5rem;
+    }
+
+    .success-icon {
+      font-size: 4rem;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      animation: rotateScale 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes rotateScale {
+      0% { transform: scale(0.3) rotate(-30deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .success-heading {
+      font-size: 2.25rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -1.5px;
+      margin-bottom: 0.75rem;
+    }
+
+    .success-desc {
+      font-size: 0.85rem;
+      color: #555555;
+      margin-bottom: 2rem;
+      max-width: 290px;
+    }
+
+    .reward-box {
+      border: 3px dashed var(--border-color);
+      background: var(--neon-green-dim);
+      padding: 0.75rem 1.5rem;
+      font-family: var(--font-mono);
+      font-weight: bold;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ==========================================================================
+       MATRIZ DE EVALUACIÓN AUTOMATIZADA (Collapsible & Toggleable Panel)
+       ========================================================================== */
+    .matrix-collapsible-wrapper {
+      width: 100%;
+      max-width: 900px;
+      margin-top: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    /* Botón flotante / bar con disparador para Ocultar/Mostrar la matriz de inmediato */
+    .matrix-toggle-banner {
+      width: 100%;
+      background: #000000;
+      color: #ffffff;
+      border: 3px solid var(--border-color);
+      padding: 0.65rem 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      box-shadow: var(--brutalist-shadow-sm);
+    }
+
+    .matrix-toggle-banner:hover {
+      background: var(--dark-secondary);
+      color: var(--neon-green);
+    }
+
+    .matrix-indicator-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--neon-green);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulseBlink 1.4s infinite alternate;
+    }
+
+    @keyframes pulseBlink {
+      from { opacity: 0.3; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* El cajón colapsador */
+    .matrix-drawer-content {
+      background: #111111;
+      color: #00FF66; /* Console Green style */
+      border: 3px solid var(--border-color);
+      border-top: none;
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      max-height: 500px;
+      overflow-y: auto;
+      transition: max-height 0.4s ease-out, padding 0.3s ease;
+    }
+
+    /* Estado ocultado solicitado */
+    .matrix-drawer-content.matrix-collapsed {
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border: none;
+      overflow: hidden;
+    }
+
+    .matrix-drawer-title {
+      font-size: 0.8rem;
+      color: #ffffff;
+      border-bottom: 1.5px solid #333333;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .matrix-grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .matrix-grid-table th {
+      color: #777777;
+      text-transform: uppercase;
+      padding: 0.35rem 0.60rem;
+      border-bottom: 2px solid #333333;
+      font-size: 0.68rem;
+    }
+
+    .matrix-grid-table td {
+      padding: 0.45rem 0.60rem;
+      border-bottom: 1px dashed #222222;
+      vertical-align: middle;
+    }
+
+    .var-name {
+      color: #e0e7ff;
+      font-weight: bold;
+    }
+
+    .live-result-tag {
+      background-color: rgba(0, 255, 102, 0.1);
+      border: 1.5px solid var(--neon-green);
+      color: var(--neon-green);
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .live-result-tag.pending {
+      border-color: #999;
+      color: #999;
+      background: none;
+    }
+
+    .flash-highlight {
+      animation: matrixFlash 1s ease;
+    }
+
+    @keyframes matrixFlash {
+      0% { background: #ffffff; color: #000000; }
+      100% { background: rgba(0,255,102,0.1); color: var(--neon-green); }
+    }
+
+    /* ==========================================================================
+       CONFETI NATIVO
+       ========================================================================== */
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+      overflow: hidden;
+      display: none;
+    }
+
+    .single-confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      opacity: 0.9;
+      animation: rainConfetti 2.5s linear infinite;
+    }
+
+    @keyframes rainConfetti {
+      0% { transform: translateY(-10px) rotate(0deg); }
+      100% { transform: translateY(800px) rotate(360deg); }
+    }
+
+    /* Botón de Purga */
+    .wipe-btn-container {
+      margin-top: 1rem;
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       RESPONSIVIDAD Y AJUSTE FLUIDO
+       ========================================================================== */
+    @media (max-width: 600px) {
+      body {
+        padding: 0.5rem;
+      }
+      .demo-control-hub {
+        font-size: 0.75rem;
+        padding: 0.5rem;
+      }
+      /* Forzar full-screen en celulares reales sin importar el modo simulador */
+      .app-device-wrapper.phone-mockup-mode {
+        max-width: 100% !important;
+      }
+      .phone-mockup-mode .app-device-container {
+        border-radius: 8px !important;
+        height: auto !important;
+        box-shadow: var(--brutalist-shadow) !important;
+      }
+      .phone-mockup-mode .phone-notch {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       1. HUB DE CONTROL DE LA DEMO (Para el Evaluador/Profesor)
+       ========================================================================== -->
+  <section class="demo-control-hub">
+    <div class="demo-branding">
+      <span>📡 PORTAL DE USABILIDAD:</span>
+      <span style="color:#ffffff;">READER_XP v1.2</span>
+    </div>
+
+    <div class="demo-mode-selectors">
+      <!-- Modificadores de visualización solicitados para simular "App" -->
+      <span style="font-size: 0.7rem; font-weight: bold; font-family: var(--font-mono); color: #888;">MODO DE VISTA:</span>
+      <button class="demo-btn active" id="btnModePhone" onclick="setAppViewportMode('phone')">📱 Vista Móvil</button>
+      <button class="demo-btn" id="btnModeFull" onclick="setAppViewportMode('full')">💻 Vista Completa</button>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       2. CONTENEDOR DISPOSITIVO SIMULADO (Aparato "Celular" o Frame de Aplicación)
+       ========================================================================== -->
+  <div class="app-device-wrapper phone-mockup-mode" id="deviceWrapper">
+    
+    <div class="app-device-container">
+      
+      <!-- Notch/Hardware simulated camera hook -->
+      <div class="phone-notch"></div>
+      
+      <!-- Smartphone simulated status icons -->
+      <div class="phone-status-bar">
+        <span id="statusBarClock">10:24 AM</span>
+        <div style="display: flex; gap: 0.4rem; align-items: center;">
+          <span>LTE</span>
+          <span>📶</span>
+          <span>🔋 98%</span>
+        </div>
+      </div>
+
+      <!-- Scrollable application engine -->
+      <div class="app-body-scrollable">
+
+        <!-- CAPA DE RECOMPENSAS CONFETI -->
+        <div class="confetti-layer" id="confettiOverlay"></div>
+
+        <!-- ENCABEZADO GAMIFICADO RESPONSIVO -->
+        <header class="gamification-header" id="appHeader">
+          <div class="header-top-row">
+            <div class="header-profile">
+              <div class="header-avatar" id="navAvatarLetter">L</div>
+              <div class="header-student-name" id="navUserName">Cargando</div>
+            </div>
+            <div class="header-badges">
+              <span class="badge badge-level" id="navLevelBadge">Nivel 1</span>
+              <span class="badge badge-timer" id="navStopwatchDisplay">⏱️ 00:00</span>
+            </div>
+          </div>
+          <div class="header-xp-container">
+            <span class="xp-label">EXP ACUMULADA</span>
+            <div class="xp-bar-track">
+              <div class="xp-bar-fill" id="navXpFill"></div>
+            </div>
+            <span class="xp-numeric" id="navXpText">0/100 XP</span>
+          </div>
+        </header>
+
+        <!-- PANTALLA A: LOGIN / IDENTIFICACIÓN -->
+        <section class="app-screen login-screen-view screen-active" id="viewLogin">
+          <div class="login-hero-tag">DEMO MVP • PROYECTO ACADÉMICO</div>
+          <h1 class="login-title">READER_XP</h1>
+          <p class="login-subtitle">Micro-Lecturas para Reducir la Carga Cognitiva</p>
+
+          <form id="studentRegistrationForm" onsubmit="registerStudent(event)" class="brutalist-card">
+            <label for="studentNameInput" class="input-label">Nombre del Alumno:</label>
+            <input 
+              type="text" 
+              id="studentNameInput" 
+              class="input-text" 
+              placeholder="Ej. Sofía Ramos o Juan" 
+              autocomplete="name" 
+              required
+            >
+            <button type="submit" class="btn-brutalist">
+              Comenzar Lectura ⚡
+            </button>
+          </form>
+          
+          <p style="font-size: 0.65rem; font-family: var(--font-mono); color: #888; max-width: 280px; margin-top: 1rem;">
+            *Esta demo calcula tus tiempos de lectura exactos (Dwell Time) y los consolida en el dispositivo de forma persistente.
+          </p>
+        </section>
+
+        <!-- PANTALLA B: CENTRO DE LECTURA ASISTIDA -->
+        <section class="app-screen" id="viewReading">
+          
+          <div class="reader-toolbar">
+            <label class="focus-toggle-label" title="Mitiga la distracción ocultando líneas no enfocadas">
+              <input type="checkbox" id="focusCheckbox" class="checkbox-focus-native" onchange="toggleFocusGuide(this)">
+              <span class="focus-marker"></span>
+              💡 Guía de Enfoque
+            </label>
+
+            <div class="font-adjusters">
+              <span style="font-size: 0.65rem; font-family: var(--font-mono); font-weight: bold; margin-right: 0.35rem;">LETRA</span>
+              <button class="font-btn" onclick="resizeNarrativeText(-1)" title="Disminuir tamaño">-</button>
+              <button class="font-btn" onclick="resizeNarrativeText(1)" title="Aumentar tamaño">+</button>
+            </div>
+          </div>
+
+          <!-- Documento central para lectura ergonómica -->
+          <article class="reader-paper">
+            <div class="reader-meta-tag">Micro-Lectura Nº 1 • Kafka adaptado (110 Palabras)</div>
+            
+            <div class="text-container">
+              <h2 class="reading-book-title">La Metamorfosis</h2>
+              <div class="reading-book-author">Franz Kafka</div>
+              
+              <div class="narrative-body" id="narrativeContent">
+                <!-- Secciona el texto en spans para aplicar la Guía de Enfoque que solicita la evaluación -->
+                <span class="focus-node">Al despertar Gregorio Samsa una mañana, tras un sueño intranquilo, se encontró en su cama convertido en un monstruoso insecto.</span>
+                <span class="focus-node">Estaba echado sobre el quitinoso dorso de su rígido caparazón y, al alzar un poco la cabeza, veía su vientre convexo y oscuro, surcado por curvadas callosidades.</span>
+                <span class="focus-node">Al contemplar esto, asombrado por la situación, se preguntó: «¿Qué pasaría si durmiese un poco más y olvidase todas estas chifladuras?».</span>
+                <span class="focus-node">Pero Gregorio tenía la costumbre de dormir sobre el costado derecho y su lamentable estado actual no le permitía adoptar semejante postura de descanso.</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Acciones -->
+          <button class="btn-brutalist" onclick="finishReadingSession()">
+            Terminé de leer 📖
+          </button>
+        </section>
+
+        <!-- PANTALLA C: MINI-QUIZ FORMATIVO -->
+        <section class="app-screen" id="viewQuiz">
+          <div style="text-align: center; margin-bottom: 1.25rem;">
+            <p style="font-family: var(--font-mono); font-size: 0.7rem; color: #555; text-transform: uppercase;">
+              Resuelve para validar tu XP
+            </p>
+          </div>
+
+          <form id="evaluationQuizForm" onsubmit="evaluateQuizAnswers(event)">
+            
+            <!-- Pregunta 1 -->
+            <div class="quiz-card">
+              <span class="quiz-section-header">PREGUNTA 1 DE 2</span>
+              <h3 class="quiz-question-title">¿En qué criatura descubre Gregorio Samsa que se ha transformado al despertar?</h3>
+              
+              <div class="options-grid">
+                <label class="brutalist-radio-label" onclick="handleRadioClass(this, 'q1')">
+                  <input type="radio" class="native-radio" name="q1" value="A" required>
+                  Un pájaro libre en el bosque
+                </label>
+                <label class="brutalist-radio-label" onclick="handleRadioClass(this, 'q1')">
+                  <input type="radio" class="native-radio" name="q1" value="B">
+                  Un monstruoso insecto con caparazón
+                </label>
+                <label class="brutalist-radio-label" onclick="handleRadioClass(this, 'q1')">
+                  <input type="radio" class="native-radio" name="q1" value="C">
+                  Un viajero sin preocupaciones
+                </label>
+              </div>
+            </div>
+
+            <!-- Pregunta 2 -->
+            <div class="quiz-card">
+              <span class="quiz-section-header">PREGUNTA 2 DE 2</span>
+              <h3 class="quiz-question-title">¿Cuál era la costumbre específica para dormir que Gregorio tenía y que ahora le resultaba impracticable?</h3>
+              
+              <div class="options-grid">
+                <label class="brutalist-radio-label" onclick="handleRadioClass(this, 'q2')">
+                  <input type="radio" class="native-radio" name="q2" value="A" required>
+                  Dormir sobre el costado derecho
+                </label>
+                <label class="brutalist-radio-label" onclick="handleRadioClass(this, 'q2')">
+                  <input type="radio" class="native-radio" name="q2" value="B">
+                  Dormir boca abajo tapado entero
+                </label>
+                <label class="brutalist-radio-label" onclick="handleRadioClass(this, 'q2')">
+                  <input type="radio" class="native-radio" name="q2" value="C">
+                  Sostenerse sobre su espalda dura
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-brutalist">
+              Validar Comprensión ✓
+            </button>
+          </form>
+        </section>
+
+        <!-- PANTALLA D: ÉXITO TOTAL (RECOMPENSAS Y SUBIDA NIVEL) -->
+        <section class="app-screen success-panel" id="viewSuccess">
+          <div class="success-icon">🏆</div>
+          <h2 class="success-heading">¡ENTREGADO!</h2>
+          <p class="success-desc">
+            Comprensión lectora evaluada al 100%. Los registros académicos han sido guardados en el navegador correctamente.
+          </p>
+
+          <div class="reward-box">
+            <div>+100 EXP ADQUIRIDOS</div>
+            <div style="font-size: 1.15rem; color: #000; margin-top: 0.25rem;">NIVEL GANADO: <strong style="color:red;">2</strong></div>
+          </div>
+
+          <button class="btn-brutalist" onclick="restartSimulationForNewUser()">
+            Nuevo Estudiante 🔄
+          </button>
+        </section>
+
+      </div> <!-- Fin App-body-scrollable -->
+    </div> <!-- Fin App-device-container -->
+  </div> <!-- Fin App-device-wrapper -->
+
+  <!-- ==========================================================================
+       3. MATRIZ DE EVALUACIÓN AUTOMATIZADA (Collapsible & Toggleable)
+       ========================================================================== -->
+  <div class="matrix-collapsible-wrapper">
+    <!-- El Header Interactivo que permite Ocultar / Mostrar la Matriz de inmediato -->
+    <header class="matrix-toggle-banner" onclick="toggleTelemetryMatrix()">
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <span class="matrix-indicator-dot" id="matrixPulseDot"></span>
+        <span id="matrixBannerTitle">📊 Matriz de Evaluación (Profesor: CLICK AQUÍ PARA MOSTRAR)</span>
+      </div>
+      <div>
+        <button class="demo-btn" id="matrixToggleChevron" style="margin: 0; padding: 0.15rem 0.5rem;">[+] MOSTRAR MATRIZ</button>
+      </div>
+    </header>
+
+    <!-- Caja Interna que se contrae o expande según la usabilidad deseada -->
+    <div class="matrix-drawer-content matrix-collapsed" id="matrixDrawerContent">
+      <div class="matrix-drawer-title">Consola del Diseñador - Telemetría de Base de Datos Local (LocalStorage)</div>
+      
+      <table class="matrix-grid-table">
+        <thead>
+          <tr>
+            <th style="width: 15%">Variable</th>
+            <th style="width: 20%">Indicador</th>
+            <th style="width: 25%">Método de Medición</th>
+            <th style="width: 20%">Resultado Esperado</th>
+            <th style="width: 20%">Resultado Obtenido</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Variable 1: user_name -->
+          <tr>
+            <td class="var-name">user_name</td>
+            <td>Identidad del Lector</td>
+            <td>Ingreso vía text-input y persistencia JSON</td>
+            <td>Nombre de cadena válida</td>
+            <td>
+              <span id="matrixLiveName" class="live-result-tag pending">Pendiente</span>
+            </td>
+          </tr>
+          <!-- Variable 2: dwell_time -->
+          <tr>
+            <td class="var-name">dwell_time</td>
+            <td>Tiempo de Lectura</td>
+            <td>Timer JavaScript (Intervalo de un segundo)</td>
+            <td>&gt; 15 segundos para asimilación</td>
+            <td>
+              <span id="matrixLiveDwell" class="live-result-tag pending">0s</span>
+            </td>
+          </tr>
+          <!-- Variable 3: current_level -->
+          <tr>
+            <td class="var-name">current_level</td>
+            <td>Nivel Gamificado</td>
+            <td>Escalado dinámico del perfil en sesión</td>
+            <td>Nivel 2 al validar respuestas</td>
+            <td>
+              <span id="matrixLiveLevel" class="live-result-tag pending">Nivel 1</span>
+            </td>
+          </tr>
+          <!-- Variable 4: xp_accumulated -->
+          <tr>
+            <td class="var-name">xp_accumulated</td>
+            <td>XP Acumulada</td>
+            <td>Delta calculado depositado al perfil</td>
+            <td>100 XP por pase exitoso</td>
+            <td>
+              <span id="matrixLiveXp" class="live-result-tag pending">0 XP</span>
+            </td>
+          </tr>
+          <!-- Variable 5: quiz_score -->
+          <tr>
+            <td class="var-name">quiz_score</td>
+            <td>Score Comprensión</td>
+            <td>Acierto de preguntas (Aprobación binaria)</td>
+            <td>100% de aciertos</td>
+            <td>
+              <span id="matrixLiveQuiz" class="live-result-tag pending">Pendiente</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Herramienta de borrado de almacenamiento -->
+      <div class="wipe-btn-container">
+        <button class="demo-btn" style="background:#dc3545; color:#fff;" onclick="wipeBrowserData()">
+          🧹 Restaurar Almacenamiento Local (Borrar Memoria)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Un div vacio oculto para tranquilizar el builder de tsx que busca root en main.tsx -->
+  <div id="root" style="display:none;"></div>
+
+  <!-- ==========================================================================
+       LÓGICA JAVASCRIPT EXCLUSIVA EN VANILLA JS (Control y Persistencia)
+       ========================================================================== -->
+  <script>
+    /* ==========================================================================
+       A. ESTADO GLOBAL DE LA SELECCIÓN
+       ========================================================================== */
+    const STATE = {
+      username: "",
+      level: 1,
+      xp: 0,
+      dwellSeconds: 0,
+      activeScreen: "login", // login / reading / quiz / success
+      quizScore: "Pendiente",
+      fontSizeRem: 1.15,
+      intervalId: null
+    };
+
+    // Respuestas válidas de la demo del ecosistema
+    const QUIZ_ANSWERS = {
+      q1: "B", // Insecto monstruoso
+      q2: "A"  // Costado derecho
+    };
+
+    /* ==========================================================================
+       B. CICLO DE VIDA E INICIALIZACIÓN
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      // Registrar la hora actual del dispositivo simulado
+      initializeDeviceClock();
+      
+      // Intentar cargar progreso previo del localStorage
+      restoreProgressFromStorage();
+    });
+
+    // Control del reloj del header celular
+    function initializeDeviceClock() {
+      const clockElem = document.getElementById("statusBarClock");
+      if (!clockElem) return;
+      
+      function refreshClock() {
+        const d = new Date();
+        let hours = d.getHours();
+        const mins = d.getMinutes().toString().padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // Formato 12 horas
+        clockElem.textContent = `${hours}:${mins} ${ampm}`;
+      }
+      refreshClock();
+      setInterval(refreshClock, 60000);
+    }
+
+    /* ==========================================================================
+       C. PERSISTENCIA EN LOCALSTORAGE Y SINCRONÍA DE MATRIZ
+       ========================================================================== */
+    function saveProgressToStorage() {
+      localStorage.setItem("rxp_user", STATE.username);
+      localStorage.setItem("rxp_level", STATE.level);
+      localStorage.setItem("rxp_xp", STATE.xp);
+      localStorage.setItem("rxp_dwell", STATE.dwellSeconds);
+      localStorage.setItem("rxp_quiz", STATE.quizScore);
+      localStorage.setItem("rxp_screen", STATE.activeScreen);
+      
+      syncEvaluationMatrix();
+    }
+
+    function restoreProgressFromStorage() {
+      const storedUser = localStorage.getItem("rxp_user");
+      const storedLevel = localStorage.getItem("rxp_level");
+      const storedXp = localStorage.getItem("rxp_xp");
+      const storedDwell = localStorage.getItem("rxp_dwell");
+      const storedQuiz = localStorage.getItem("rxp_quiz");
+      const storedScreen = localStorage.getItem("rxp_screen");
+
+      if (storedUser) {
+        STATE.username = storedUser;
+        STATE.level = parseInt(storedLevel) || 1;
+        STATE.xp = parseInt(storedXp) || 0;
+        STATE.dwellSeconds = parseInt(storedDwell) || 0;
+        STATE.quizScore = storedQuiz || "Pendiente";
+        STATE.activeScreen = storedScreen || "login";
+
+        // Mapear al input del formulario
+        document.getElementById("studentNameInput").value = STATE.username;
+
+        // Actualizar visuales
+        refreshVisualGamification();
+        syncEvaluationMatrix();
+        
+        // Direccionar a pantalla guardada para continuar la asimilación del alumno
+        if (STATE.activeScreen === "reading") {
+          goToReaderView();
+        } else if (STATE.activeScreen === "quiz") {
+          routerToScreen("viewQuiz");
+        } else if (STATE.activeScreen === "success") {
+          routerToScreen("viewSuccess");
+          fireCelebrationConfetti();
+        }
+      } else {
+        routerToScreen("viewLogin");
+      }
+    }
+
+    // Actualiza celdas del evaluador en tiempo real
+    function syncEvaluationMatrix() {
+      const mName = document.getElementById("matrixLiveName");
+      const mDwell = document.getElementById("matrixLiveDwell");
+      const mLevel = document.getElementById("matrixLiveLevel");
+      const mXp = document.getElementById("matrixLiveXp");
+      const mQuiz = document.getElementById("matrixLiveQuiz");
+
+      if (mName) {
+        const text = STATE.username ? STATE.username : "No Registrado";
+        if (mName.textContent !== text) {
+          mName.textContent = text;
+          mName.classList.remove("pending");
+          triggerCellFlash(mName);
+        }
+      }
+
+      if (mDwell) {
+        mDwell.textContent = `${STATE.dwellSeconds} segundos`;
+        mDwell.classList.remove("pending");
+        // No destellamos dwell constantemente para evitar distractores en consola, salvo hitos
+        if (STATE.dwellSeconds > 0 && STATE.dwellSeconds % 10 === 0) {
+          triggerCellFlash(mDwell);
+        }
+      }
+
+      if (mLevel) {
+        const text = `Nivel ${STATE.level}`;
+        if (mLevel.textContent !== text) {
+          mLevel.textContent = text;
+          mLevel.classList.remove("pending");
+          triggerCellFlash(mLevel);
+        }
+      }
+
+      if (mXp) {
+        const text = `${STATE.xp} XP`;
+        if (mXp.textContent !== text) {
+          mXp.textContent = text;
+          mXp.classList.remove("pending");
+          triggerCellFlash(mXp);
+        }
+      }
+
+      if (mQuiz) {
+        const text = STATE.quizScore;
+        if (mQuiz.textContent !== text) {
+          mQuiz.textContent = text;
+          if (text !== "Pendiente") {
+            mQuiz.classList.remove("pending");
+            triggerCellFlash(mQuiz);
+          }
+        }
+      }
+    }
+
+    function triggerCellFlash(element) {
+      element.classList.remove("flash-highlight");
+      void element.offsetWidth; // Dispara re-reflow para reiniciar animación CSS
+      element.classList.add("flash-highlight");
+    }
+
+    /* ==========================================================================
+       D. MANEJADORES DE RUTAS INTERNAS & CAMBIO DE PANTALLAS
+       ========================================================================== */
+    function routerToScreen(screenId) {
+      // Ocultar todas
+      document.querySelectorAll(".app-screen").forEach(s => s.classList.remove("screen-active"));
+      
+      // Mostrar elegida
+      const selected = document.getElementById(screenId);
+      if (selected) {
+        selected.classList.add("screen-active");
+      }
+
+      // Control del encabezado
+      const header = document.getElementById("appHeader");
+      if (screenId === "viewLogin") {
+        header.style.display = "none";
+        STATE.activeScreen = "login";
+      } else {
+        header.style.display = "flex";
+        if (screenId === "viewReading") STATE.activeScreen = "reading";
+        if (screenId === "viewQuiz") STATE.activeScreen = "quiz";
+        if (screenId === "viewSuccess") STATE.activeScreen = "success";
+      }
+
+      saveProgressToStorage();
+    }
+
+    /* ==========================================================================
+       E. ACCIONES DE COMPONENTES DE INTERFAZ
+       ========================================================================== */
+    
+    // Regístrar Alumno e ingresar
+    function registerStudent(event) {
+      if (event) event.preventDefault();
+      
+      const input = document.getElementById("studentNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+
+      STATE.username = name;
+      STATE.level = 1;
+      STATE.xp = 0;
+      STATE.dwellSeconds = 0;
+      STATE.quizScore = "Pendiente";
+
+      // Resetear quiz visual
+      document.getElementById("evaluationQuizForm").reset();
+      document.querySelectorAll(".brutalist-radio-label").forEach(l => {
+        l.classList.remove("checked", "eval-correct", "eval-wrong");
+      });
+
+      refreshVisualGamification();
+      goToReaderView();
+    }
+
+    // Ir a vista del lector y prender el timer de telemetría
+    function goToReaderView() {
+      routerToScreen("viewReading");
+      startDwellTimerEngine();
+    }
+
+    // Temporizador de lectura de alta precisión
+    function startDwellTimerEngine() {
+      if (STATE.intervalId) {
+        clearInterval(STATE.intervalId);
+      }
+      
+      STATE.intervalId = setInterval(() => {
+        STATE.dwellSeconds++;
+        updateTimeDisplays();
+        
+        // Guardar continuamente
+        localStorage.setItem("rxp_dwell", STATE.dwellSeconds);
+        syncEvaluationMatrix();
+      }, 1000);
+    }
+
+    function stopDwellTimerEngine() {
+      if (STATE.intervalId) {
+        clearInterval(STATE.intervalId);
+        STATE.intervalId = null;
+      }
+    }
+
+    function updateTimeDisplays() {
+      const hDisplay = document.getElementById("navStopwatchDisplay");
+      if (!hDisplay) return;
+
+      const mins = Math.floor(STATE.dwellSeconds / 60);
+      const secs = STATE.dwellSeconds % 60;
+      
+      const pM = mins.toString().padStart(2, '0');
+      const pS = secs.toString().padStart(2, '0');
+
+      hDisplay.textContent = `⏱️ ${pM}:${pS}`;
+    }
+
+    // Incrementadores de tipografía asistida (Usabilidad cognoscitiva)
+    function resizeNarrativeText(factor) {
+      STATE.fontSizeRem += factor * 0.1;
+      if (STATE.fontSizeRem < 1.0) STATE.fontSizeRem = 1.0;
+      if (STATE.fontSizeRem > 1.8) STATE.fontSizeRem = 1.8;
+
+      const body = document.getElementById("narrativeContent");
+      if (body) {
+        body.style.fontSize = `${STATE.fontSizeRem}rem`;
+      }
+    }
+
+    // Prender / apagar Guía de Enfoque
+    function toggleFocusGuide(checkbox) {
+      const narrative = document.getElementById("narrativeContent");
+      if (!narrative) return;
+
+      if (checkbox.checked) {
+        narrative.classList.add("guide-enabled");
+      } else {
+        narrative.classList.remove("guide-enabled");
+      }
+    }
+
+    // Terminar de leer
+    function finishReadingSession() {
+      stopDwellTimerEngine();
+      routerToScreen("viewQuiz");
+    }
+
+    // Cambio visual amigable de clases en los radio button Custom
+    function handleRadioClass(labelElement, groupName) {
+      const parentCard = labelElement.closest(".quiz-card");
+      parentCard.querySelectorAll(".brutalist-radio-label").forEach(label => {
+        label.classList.remove("checked");
+      });
+
+      labelElement.classList.add("checked");
+      
+      const radio = labelElement.querySelector("input[type='radio']");
+      if (radio) {
+        radio.checked = true;
+      }
+    }
+
+    // Evaluación del minitest
+    function evaluateQuizAnswers(event) {
+      if (event) event.preventDefault();
+
+      const q1 = document.querySelector("input[name='q1']:checked");
+      const q2 = document.querySelector("input[name='q2']:checked");
+
+      if (!q1 || !q2) {
+        alert("Asegúrate de marcar una alternativa para resolver la evaluación formativa.");
+        return;
+      }
+
+      const q1Val = q1.value;
+      const q2Val = q2.value;
+
+      const isCorrectQ1 = q1Val === QUIZ_ANSWERS.q1;
+      const isCorrectQ2 = q2Val === QUIZ_ANSWERS.q2;
+
+      // Estilizar aciertos/errores en la pantalla de inmediato
+      highlightSelectedResults("q1", QUIZ_ANSWERS.q1, q1Val);
+      highlightSelectedResults("q2", QUIZ_ANSWERS.q2, q2Val);
+
+      if (isCorrectQ1 && isCorrectQ2) {
+        // RECOMPENSA COMPETA
+        STATE.xp = 100;
+        STATE.level = 2; // Sube automáticamente a Nivel 2 simulando la entrega exitosa
+        STATE.quizScore = "100% (Aprobado)";
+
+        synthInstrumentAudios(true);
+        refreshVisualGamification();
+
+        setTimeout(() => {
+          routerToScreen("viewSuccess");
+          fireCelebrationConfetti();
+        }, 1200);
+
+      } else {
+        // RELECTURA FORMATIVA (Disminución del error punitivo)
+        STATE.quizScore = "Fallo (Reiniciado)";
+        synthInstrumentAudios(false);
+        saveProgressToStorage();
+
+        setTimeout(() => {
+          alert("Comprensión parcial en tu entrega. Para aliviar la sobrecarga lectora, el ecosistema te devolverá al fragmento de Kafka. ¡Hazlo con la Guía de Enfoque encendida!");
+          
+          // Desmarcar selecciones dudosas
+          document.getElementById("evaluationQuizForm").reset();
+          document.querySelectorAll(".brutalist-radio-label").forEach(l => {
+            l.classList.remove("checked", "eval-correct", "eval-wrong");
+          });
+
+          goToReaderView();
+        }, 800);
+      }
+    }
+
+    // Colorear opciones según el examen analítico posterior de usabilidad
+    function highlightSelectedResults(groupName, solutionValue, chosenValue) {
+      const listLabels = document.querySelectorAll(`input[name='${groupName}']`);
+      listLabels.forEach(radioElement => {
+        const labelBox = radioElement.closest(".brutalist-radio-label");
+        if (radioElement.value === solutionValue) {
+          labelBox.classList.add("eval-correct");
+        } else if (radioElement.value === chosenValue) {
+          labelBox.classList.add("eval-wrong");
+        }
+      });
+    }
+
+    /* ==========================================================================
+       F. SINTETIZADOR DE SONIDOS FORMATIVOS (Efectos de Audio Limpios)
+       ========================================================================== */
+    function synthInstrumentAudios(triumph) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (triumph) {
+          // Melodía de éxito: escala ascendente brillante
+          const freqs = [330, 392, 523, 659]; // E4 -> G4 -> C5 -> E5
+          freqs.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + (idx * 0.12));
+            
+            gain.gain.setValueAtTime(0, ctx.currentTime + (idx * 0.12));
+            gain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + (idx * 0.12) + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx * 0.12) + 0.4);
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + (idx * 0.12));
+            osc.stop(ctx.currentTime + (idx * 0.12) + 0.55);
+          });
+        } else {
+          // Sonido de fallo corto, con pitch descendente
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(240, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.35);
+          
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.38);
+        }
+      } catch (e) {
+        console.log("Audio blockeado temporalmente por falta de interacción del usuario.");
+      }
+    }
+
+    /* ==========================================================================
+       G. EFECTO: CONFETI EN PANTALLA
+       ========================================================================== */
+    function fireCelebrationConfetti() {
+      const layer = document.getElementById("confettiOverlay");
+      if (!layer) return;
+      
+      layer.innerHTML = "";
+      layer.style.display = "block";
+
+      const palette = ["#00FF66", "#FFD43B", "#38bdf8", "#ff0066", "#ffffff"];
+      
+      for (let i = 0; i < 40; i++) {
+        const c = document.createElement("div");
+        c.classList.add("single-confetti");
+        c.style.left = `${Math.random() * 100}%`;
+        c.style.backgroundColor = palette[Math.floor(Math.random() * palette.length)];
+        c.style.animationDelay = `${Math.random() * 1.5}s`;
+        c.style.animationDuration = `${1.5 + Math.random() * 2}s`;
+        c.style.transform = `scale(${0.5 + Math.random() * 0.8}) rotate(${Math.random() * 360}deg)`;
+        
+        layer.appendChild(c);
+      }
+
+      // Detener caída de confeti tras 4 segundos
+      setTimeout(() => {
+        layer.style.display = "none";
+      }, 4000);
+    }
+
+    /* ==========================================================================
+       H. REFRESCO DE COMPONENTES GAMIFICADOS
+       ========================================================================== */
+    function refreshVisualGamification() {
+      const avatar = document.getElementById("navAvatarLetter");
+      const name = document.getElementById("navUserName");
+      const lvl = document.getElementById("navLevelBadge");
+      const textXp = document.getElementById("navXpText");
+      const fillBar = document.getElementById("navXpFill");
+
+      if (avatar && STATE.username) {
+        avatar.textContent = STATE.username.charAt(0).toUpperCase();
+      }
+      if (name) name.textContent = STATE.username || "Explorador";
+      if (lvl) lvl.textContent = `⭐ Nivel ${STATE.level}`;
+      if (textXp) textXp.textContent = `${STATE.xp}/100 XP`;
+      if (fillBar) fillBar.style.width = `${STATE.xp}%`;
+      
+      updateTimeDisplays();
+    }
+
+    // Reiniciar para simular nuevo estudiante
+    function restartSimulationForNewUser() {
+      stopDwellTimerEngine();
+      STATE.username = "";
+      STATE.level = 1;
+      STATE.xp = 0;
+      STATE.dwellSeconds = 0;
+      STATE.quizScore = "Pendiente";
+
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("studentRegistrationForm").reset();
+
+      refreshVisualGamification();
+      routerToScreen("viewLogin");
+    }
+
+    // Vaciar todo
+    function wipeBrowserData() {
+      if (confirm("¿Estás seguro de que deseas purgar la base de datos simulada en LocalStorage? Esto borrará el progreso del alumno.")) {
+        stopDwellTimerEngine();
+        localStorage.clear();
+        
+        STATE.username = "";
+        STATE.level = 1;
+        STATE.xp = 0;
+        STATE.dwellSeconds = 0;
+        STATE.quizScore = "Pendiente";
+
+        document.getElementById("studentNameInput").value = "";
+        document.getElementById("studentRegistrationForm").reset();
+
+        refreshVisualGamification();
+        routerToScreen("viewLogin");
+        alert("¡Base de datos local formateada con éxito!");
+      }
+    }
+
+    /* ==========================================================================
+       I. CONFIGURACIÓN DEL ENTORNO DE LA VISTA (Simulador / Teléfono)
+       ========================================================================== */
+    function setAppViewportMode(mode) {
+      const wrapper = document.getElementById("deviceWrapper");
+      const btnPhone = document.getElementById("btnModePhone");
+      const btnFull = document.getElementById("btnModeFull");
+
+      if (mode === 'phone') {
+        wrapper.classList.add("phone-mockup-mode");
+        btnPhone.classList.add("active");
+        btnFull.classList.remove("active");
+      } else {
+        wrapper.classList.remove("phone-mockup-mode");
+        btnFull.classList.add("active");
+        btnPhone.classList.remove("active");
+      }
+    }
+
+    /* ==========================================================================
+       J. CONTROLADOR DE LA MATRIZ DE EVALUACIÓN (Ocultar / Mostrar)
+       ========================================================================== */
+    function toggleTelemetryMatrix() {
+      const drawer = document.getElementById("matrixDrawerContent");
+      const btnText = document.getElementById("matrixToggleChevron");
+      const titleText = document.getElementById("matrixBannerTitle");
+
+      if (drawer.classList.contains("matrix-collapsed")) {
+        // Mostrar Matriz
+        drawer.classList.remove("matrix-collapsed");
+        btnText.textContent = "[-] OCULTAR MATRIZ";
+        titleText.textContent = "📊 Matriz de Evaluación (Profesor: Modo Activo)";
+        
+        // Destello para llamar la atención del inspector
+        drawer.style.borderColor = "var(--neon-green)";
+        setTimeout(() => {
+          drawer.style.borderColor = "var(--border-color)";
+        }, 800);
+      } else {
+        // Colapsar / Ocultar Matriz
+        drawer.classList.add("matrix-collapsed");
+        btnText.textContent = "[+] MOSTRAR MATRIZ";
+        titleText.textContent = "📊 Matriz de Evaluación (Profesor: CLICK AQUÍ PARA MOSTRAR)";
+      }
+    }
+  </script>
+</body>
+</html>
